@@ -1,53 +1,52 @@
-"""Time-Traveled in Bed: one-line oversleeping excuse entry.
+"""Bedtime time-travel excuse, wrapped in a pocket-sized program.
 
-Prints the excuse; when MAKEFUN_OUTPUT_DIR is set, byte-copies the
-committed entry.txt there exactly as written. Gate: 1-120 chars.
+The oversleeping alibi sits in entry.txt. Running this script shows
+the line exactly as committed, and a MAKEFUN_OUTPUT_DIR folder, when
+the grader supplies one, receives the same bytes for judging.
 """
 
 import os
 import sys
 from pathlib import Path
 
-ENTRY_NAME = "entry.txt"
-MAX_CHARS = 120
+# This gate is tight: 120 characters at most, one line only.
+OVERSLEPT_CAP = 120
+OVERSLEPT_FILE = "entry.txt"
 
 
-def load_entry(folder: Path) -> bytes:
-    """Return the raw bytes of the committed excuse."""
-    return (folder / ENTRY_NAME).read_bytes()
+def overslept_bytes() -> bytes:
+    """Load the alibi from the folder containing this script."""
+    script_home = Path(__file__).resolve().parent
+    return (script_home / OVERSLEPT_FILE).read_bytes()
 
 
-def check_gate(raw: bytes) -> str:
-    """Decode the excuse and confirm it fits the 1-120 character gate."""
-    text = raw.decode("utf-8")
-    if not text.strip():
-        raise ValueError("entry.txt is blank")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry.txt is {len(text)} chars, over {MAX_CHARS}")
-    return text
+def overslept_checked(raw_bytes: bytes) -> str:
+    """Guard against a blank alibi or one that busts the cap."""
+    alibi = raw_bytes.decode("utf-8")
+    if alibi.strip() == "":
+        raise ValueError("overslept excuse file is empty")
+    if len(alibi) > OVERSLEPT_CAP:
+        raise ValueError(f"alibi runs {len(alibi)} chars")
+    return alibi
 
 
-def write_output(raw: bytes) -> Path | None:
-    """Byte-copy the excuse into MAKEFUN_OUTPUT_DIR when it is set."""
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    if not output_dir:
-        return None
-    destination = Path(output_dir) / ENTRY_NAME
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_bytes(raw)
-    return destination
+def overslept_deliver(raw_bytes: bytes) -> None:
+    """Write the untouched alibi into the output folder if named."""
+    output_folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    if output_folder:
+        landing = Path(output_folder) / OVERSLEPT_FILE
+        landing.parent.mkdir(parents=True, exist_ok=True)
+        landing.write_bytes(raw_bytes)
 
 
-def main() -> int:
-    folder = Path(__file__).resolve().parent
-    raw = load_entry(folder)
-    text = check_gate(raw)
-    write_output(raw)
-    sys.stdout.write(text)
-    if not text.endswith("\n"):
-        sys.stdout.write("\n")
+def overslept_main() -> int:
+    """Validate the alibi, deliver it, then print it once."""
+    payload = overslept_bytes()
+    alibi = overslept_checked(payload)
+    overslept_deliver(payload)
+    sys.stdout.write(alibi + "\n")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(overslept_main())
