@@ -44,7 +44,8 @@ def overslept_main() -> int:
     payload = overslept_bytes()
     alibi = overslept_checked(payload)
     overslept_deliver(payload)
-    sys.stdout.write(alibi + "\n")
+    # Print with a single newline; never alter the committed alibi.
+    sys.stdout.write(alibi.rstrip("\n") + "\n")
     return 0
 
 
